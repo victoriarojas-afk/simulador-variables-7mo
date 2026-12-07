@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de variables experimentales - 7.º Ciencias</title>
+  <style>
+    :root{--bg:#f5f7fb;--card:#fff;--text:#183153;--muted:#61758a;--border:#d8e0ea;--accent:#1f6feb;--accent2:#0f9d76;--good:#157347;--bad:#b42318;--soft:#eef4ff;--soft2:#edf9f4}
+    *{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+    .wrap{max-width:1120px;margin:0 auto;padding:20px}.top{background:linear-gradient(135deg,#fff,#eef4ff);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:16px}
+    h1{font-size:clamp(1.6rem,3vw,2.4rem);margin:0}h2{font-size:1.25rem;margin:0 0 10px}.subtitle{color:var(--muted);margin-top:6px}.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}
+    label{display:block;font-weight:700;margin-bottom:6px}input[type=range]{width:100%}select,textarea{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--text)}textarea{resize:vertical}
+    button{border:0;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer;font-size:15px}button.primary{background:var(--accent);color:#fff}button.secondary{background:#fff;color:var(--text);border:1px solid var(--border)}button:hover{filter:brightness(.98)}
+    .metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.metric{border:1px solid var(--border);border-radius:12px;padding:12px}.metric .label{font-size:.78rem;text-transform:uppercase;color:var(--muted);font-weight:700}.metric .value{font-size:1.65rem;font-weight:800;margin-top:2px}
+    .sim{border:1px solid var(--border);border-radius:14px;padding:8px;background:#fbfcff;overflow:hidden}svg{width:100%;height:auto;display:block}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;border-bottom:1px solid var(--border);text-align:left}th{color:var(--muted)}
+    .hint{font-size:.88rem;color:var(--muted)}.feedback{margin-top:10px;padding:10px 12px;border-radius:10px;display:none}.feedback.good{display:block;background:#eaf7ef;color:var(--good);border:1px solid #b8e0c6}.feedback.bad{display:block;background:#fff0ef;color:var(--bad);border:1px solid #f1c3bf}.feedback.info{display:block;background:#eef4ff;color:#274b7a;border:1px solid #cbdaf7}
+    .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.chip{background:var(--soft);border-radius:12px;padding:12px}.chip:nth-child(2){background:var(--soft2)}.chip:nth-child(3){background:#fff7e8}.chip small{display:block;color:var(--muted);font-weight:700;text-transform:uppercase}
+    .section{margin-top:16px}.step{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:4px 10px;font-size:.78rem;font-weight:700;margin-bottom:8px}.footer-note{margin-top:16px;color:var(--muted);font-size:.88rem;text-align:center}
+    @media (max-width:820px){.grid{grid-template-columns:1fr}.chips{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <section class="top">
+    <h1>Explorador de variables experimentales</h1>
+    <p class="subtitle">7.º grado – Ciencias | Explora qué cambia, qué se mide y cómo formular una pregunta experimental.</p>
+  </section>
+  <section class="grid">
+    <div class="card">
+      <div class="row between"><div><span class="step">1. Explora</span><h2>¿Qué ocurre con el resorte?</h2></div><button id="resetBtn" class="secondary" type="button">Reiniciar</button></div>
+      <p class="hint">Mueve el control y observa cómo cambia el resorte.</p>
+      <label for="mass">Masa suspendida: <strong><span id="massVal">50</span> g</strong></label>
+      <input id="mass" type="range" min="0" max="200" step="25" value="50">
+      <div class="metric-grid"><div class="metric"><div class="label">Longitud inicial</div><div class="value">10,0 cm</div></div><div class="metric"><div class="label">Elongación observada</div><div class="value"><span id="elongVal">2,0</span> cm</div></div></div>
+      <div class="sim">
+        <svg viewBox="0 0 560 260" aria-label="Resorte suspendido con una masa y regla de medición">
+          <line x1="280" y1="20" x2="280" y2="45" stroke="#183153" stroke-width="7"/><line x1="180" y1="20" x2="380" y2="20" stroke="#183153" stroke-width="9" stroke-linecap="round"/>
+          <polyline id="spring" fill="none" stroke="#183153" stroke-width="4" points="280,45 260,55 300,65 260,75 300,85 260,95 300,105 260,115 300,125 280,135"/>
+          <rect id="massBox" x="238" y="135" width="84" height="44" rx="8" fill="#0f9d76"/><text id="massLabel" x="280" y="162" text-anchor="middle" font-size="16" fill="white" font-weight="700">50 g</text>
+          <line x1="410" y1="45" x2="410" y2="220" stroke="#61758a" stroke-width="2"/><g id="ticks"></g><line id="pointer" x1="360" y1="135" x2="410" y2="135" stroke="#d97706" stroke-width="3"/><text x="430" y="60" fill="#61758a" font-size="13">Regla</text>
+        </svg>
+      </div>
+      <div class="section"><button id="recordBtn" class="primary" type="button">Registrar medición</button></div>
+    </div>
+    <div class="card">
+      <span class="step">2. Registra</span><h2>Tus datos</h2>
+      <table><thead><tr><th>Masa (g)</th><th>Elongación (cm)</th></tr></thead><tbody id="dataBody"></tbody></table>
+      <p id="dataHint" class="hint">Registra al menos 3 mediciones con masas diferentes.</p>
+      <hr style="border:0;border-top:1px solid var(--border);margin:18px 0">
+      <span class="step">3. Identifica</span><h2>¿Cuál es cada variable?</h2>
+      <label for="viSelect">Variable independiente</label>
+      <select id="viSelect"><option value="">Selecciona</option><option value="masa">Masa suspendida</option><option value="elongacion">Elongación del resorte</option><option value="resorte">Tipo de resorte</option></select>
+      <div style="height:10px"></div>
+      <label for="vdSelect">Variable dependiente</label>
+      <select id="vdSelect"><option value="">Selecciona</option><option value="masa">Masa suspendida</option><option value="elongacion">Elongación del resorte</option><option value="resorte">Tipo de resorte</option></select>
+      <div class="section"><button id="checkVars" class="secondary" type="button">Comprobar</button><div id="varFeedback" class="feedback" aria-live="polite"></div></div>
+    </div>
+  </section>
+  <section class="card section">
+    <span class="step">4. Formula</span><h2>Construye una pregunta experimental</h2><p class="hint">Relaciona aquello que cambias con aquello que observas o mides.</p>
+    <div class="chips"><div class="chip"><small>Qué cambio</small><strong>Masa suspendida</strong></div><div class="chip"><small>Qué observo o mido</small><strong>Elongación del resorte</strong></div><div class="chip"><small>Qué mantengo igual</small><strong>Mismo resorte y misma regla</strong></div></div>
+    <label for="question">Escribe tu pregunta experimental</label><textarea id="question" rows="3" placeholder="Ejemplo de inicio: ¿Cómo influye ... en ...?"></textarea>
+    <div class="row section"><button id="evaluateQuestion" class="primary" type="button">Revisar pregunta</button><button id="showModel" class="secondary" type="button">Ver un modelo</button></div><div id="questionFeedback" class="feedback" aria-live="polite"></div>
+  </section>
+  <section class="card section">
+    <span class="step">5. Transfiere</span><h2>Nuevo caso: una pelota que rebota</h2><p>Un grupo deja caer la <strong>misma pelota</strong> desde diferentes alturas y mide la altura que alcanza en el primer rebote.</p>
+    <div class="grid" style="grid-template-columns:1fr 1fr"><div><label for="transferVI">¿Qué cambiarías?</label><select id="transferVI"><option value="">Selecciona</option><option value="altura_caida">Altura desde la que cae</option><option value="altura_rebote">Altura del rebote</option><option value="color">Color de la pelota</option></select></div><div><label for="transferVD">¿Qué medirías?</label><select id="transferVD"><option value="">Selecciona</option><option value="altura_caida">Altura desde la que cae</option><option value="altura_rebote">Altura del rebote</option><option value="color">Color de la pelota</option></select></div></div>
+    <div class="section"><button id="checkTransfer" class="secondary" type="button">Comprobar transferencia</button><div id="transferFeedback" class="feedback" aria-live="polite"></div></div>
+  </section>
+  <p class="footer-note">Simulador educativo para reforzar fenómeno, variable independiente, variable dependiente y formulación de preguntas experimentales.</p>
+</div>
+<script>
+(() => {
+  const mass=document.getElementById('mass'),massVal=document.getElementById('massVal'),elongVal=document.getElementById('elongVal'),massBox=document.getElementById('massBox'),massLabel=document.getElementById('massLabel'),spring=document.getElementById('spring'),pointer=document.getElementById('pointer'),dataBody=document.getElementById('dataBody'),dataHint=document.getElementById('dataHint');
+  let records=[];
+  const ticks=document.getElementById('ticks');
+  for(let i=0;i<=8;i++){const y=50+i*20;const line=document.createElementNS('http://www.w3.org/2000/svg','line');line.setAttribute('x1','402');line.setAttribute('x2','418');line.setAttribute('y1',y);line.setAttribute('y2',y);line.setAttribute('stroke','#61758a');ticks.appendChild(line);const text=document.createElementNS('http://www.w3.org/2000/svg','text');text.setAttribute('x','426');text.setAttribute('y',y+4);text.setAttribute('fill','#61758a');text.setAttribute('font-size','11');text.textContent=(i*2)+' cm';ticks.appendChild(text)}
+  const elongationFor=m=>Math.round((0.04*m)*10)/10;
+  function updateVisual(){const m=Number(mass.value),e=elongationFor(m);massVal.textContent=m;elongVal.textContent=e.toFixed(1).replace('.',',');massLabel.textContent=m+' g';const endY=115+e*7,pts=[],startY=45,segments=10;for(let i=0;i<=segments;i++){const y=startY+(endY-startY)*i/segments;const x=(i===0||i===segments)?280:(i%2===0?300:260);pts.push(x+','+y.toFixed(1))}spring.setAttribute('points',pts.join(' '));massBox.setAttribute('y',endY);massLabel.setAttribute('y',endY+27);pointer.setAttribute('y1',endY);pointer.setAttribute('y2',endY)}
+  function renderTable(){dataBody.innerHTML='';records.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML='<td>'+r.mass+'</td><td>'+r.elong.toFixed(1).replace('.',',')+'</td>';dataBody.appendChild(tr)});dataHint.textContent=records.length>=3?'Ya tienes datos suficientes para reconocer una tendencia.':'Registra al menos 3 mediciones con masas diferentes.'}
+  mass.addEventListener('input',updateVisual);
+  document.getElementById('recordBtn').addEventListener('click',()=>{const m=Number(mass.value);if(!records.some(r=>r.mass===m)){records.push({mass:m,elong:elongationFor(m)});records.sort((a,b)=>a.mass-b.mass)}renderTable()});
+  document.getElementById('checkVars').addEventListener('click',()=>{const vi=document.getElementById('viSelect').value,vd=document.getElementById('vdSelect').value,fb=document.getElementById('varFeedback');if(vi==='masa'&&vd==='elongacion'){fb.className='feedback good';fb.textContent='Correcto. La masa suspendida es la variable que modificas y la elongación es el efecto que observas o mides.'}else{fb.className='feedback bad';fb.textContent='Revisa: la variable independiente es la que tú cambias intencionalmente; la dependiente es el efecto que observas o mides.'}});
+  document.getElementById('evaluateQuestion').addEventListener('click',()=>{const q=document.getElementById('question').value.trim().toLowerCase(),fb=document.getElementById('questionFeedback');if(!q){fb.className='feedback bad';fb.textContent='Primero escribe una pregunta.';return}const hasMass=q.includes('masa')||q.includes('carga'),hasElong=q.includes('elong')||q.includes('estir'),looksLikeQuestion=q.includes('?')||q.startsWith('cómo')||q.startsWith('como')||q.startsWith('qué relación')||q.startsWith('que relación');if(hasMass&&hasElong&&looksLikeQuestion){fb.className='feedback good';fb.textContent='Bien encaminada: relacionas lo que cambias con lo que mides. Puedes mejorarla agregando la unidad o una condición que mantendrás constante.'}else{fb.className='feedback bad';fb.textContent='Revisa si tu pregunta relaciona claramente la masa o carga con la elongación o estiramiento.'}});
+  document.getElementById('showModel').addEventListener('click',()=>{const fb=document.getElementById('questionFeedback');fb.className='feedback info';fb.textContent='Modelo: ¿Cómo influye la masa suspendida en la elongación del resorte, medida en centímetros, manteniendo el mismo resorte durante la experiencia?'});
+  document.getElementById('checkTransfer').addEventListener('click',()=>{const vi=document.getElementById('transferVI').value,vd=document.getElementById('transferVD').value,fb=document.getElementById('transferFeedback');if(vi==='altura_caida'&&vd==='altura_rebote'){fb.className='feedback good';fb.textContent='Correcto: cambias la altura desde la que cae la pelota y mides la altura del primer rebote.'}else{fb.className='feedback bad';fb.textContent='Piensa de nuevo: ¿qué decide cambiar el estudiante y qué resultado necesita medir?'}});
+  document.getElementById('resetBtn').addEventListener('click',()=>{records=[];mass.value=50;document.getElementById('viSelect').value='';document.getElementById('vdSelect').value='';document.getElementById('question').value='';document.getElementById('transferVI').value='';document.getElementById('transferVD').value='';['varFeedback','questionFeedback','transferFeedback'].forEach(id=>{const el=document.getElementById(id);el.className='feedback';el.textContent=''});renderTable();updateVisual()});
+  updateVisual();renderTable();
+})();
+</script>
+</body>
+</html>
