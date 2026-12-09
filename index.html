@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador de variables - Ciencias 7mo</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f5f5f5;color:#222;margin:0}
+.wrap{max-width:900px;margin:auto;padding:24px}
+.card{background:#fff;border:1px solid #ddd;border-radius:12px;padding:20px;margin-bottom:18px}
+h1{font-size:24px;margin:0 0 8px} h2{font-size:18px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input[type=range],select{width:100%}
+button{padding:10px 14px;border:1px solid #333;border-radius:8px;background:#fff;cursor:pointer;margin-right:8px}
+button.primary{background:#222;color:#fff}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{border:1px solid #ccc;padding:8px;text-align:center}
+.plant-zone{display:flex;justify-content:center;align-items:flex-end;min-height:210px;margin-top:18px}
+.plant{width:90px;border:3px solid #222;border-bottom:none;border-radius:45px 45px 0 0}
+.pot{width:120px;height:24px;border:3px solid #222;border-top:none}
+.muted{color:#666;font-size:14px}
+.feedback{margin-top:12px;padding:12px;border:1px solid #ccc;border-radius:8px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="card">
+<h1>¿Qué cambia y qué efecto produce?</h1>
+<p class="muted">Modifica las horas de luz, mantén constante el agua y observa el crecimiento estimado de la planta.</p>
+
+<label for="luz">Horas de luz al día: <span id="luzValor">4</span> h</label>
+<input id="luz" type="range" min="1" max="8" step="1" value="4">
+
+<label for="agua">Agua por día: <span id="aguaValor">100</span> mL</label>
+<input id="agua" type="range" min="50" max="150" step="10" value="100">
+
+<div style="margin-top:16px">
+<button id="medir" class="primary">Registrar ensayo</button>
+<button id="reiniciar">Reiniciar</button>
+</div>
+
+<div class="plant-zone">
+<div style="text-align:center">
+<div id="planta" class="plant" style="height:90px"></div>
+<div class="pot"></div>
+<p>Crecimiento estimado: <strong><span id="crecimiento">4.0</span> cm</strong></p>
+</div>
+</div>
+<p id="mensaje" class="muted">Realiza al menos dos ensayos cambiando solo las horas de luz.</p>
+</div>
+
+<div class="card">
+<h2>Mis ensayos</h2>
+<table>
+<thead><tr><th>Ensayo</th><th>Luz (h)</th><th>Agua (mL)</th><th>Crecimiento (cm)</th></tr></thead>
+<tbody id="tabla"><tr><td colspan="4">Aún no has registrado ensayos.</td></tr></tbody>
+</table>
+</div>
+
+<div class="card">
+<h2>Identifica las variables</h2>
+
+<label for="causa">¿Qué condición estamos cambiando para estudiar su efecto?</label>
+<select id="causa">
+<option value="">Selecciona...</option>
+<option value="luz">Horas de luz</option>
+<option value="crecimiento">Crecimiento</option>
+<option value="agua">Cantidad de agua</option>
+</select>
+
+<label for="efecto">¿Qué efecto observamos o medimos?</label>
+<select id="efecto">
+<option value="">Selecciona...</option>
+<option value="luz">Horas de luz</option>
+<option value="crecimiento">Crecimiento</option>
+<option value="agua">Cantidad de agua</option>
+</select>
+
+<label for="control">Para estudiar el efecto de la luz, ¿qué debemos mantener constante?</label>
+<select id="control">
+<option value="">Selecciona...</option>
+<option value="agua">Cantidad de agua</option>
+<option value="luz">Horas de luz</option>
+<option value="crecimiento">Crecimiento</option>
+</select>
+
+<div style="margin-top:16px"><button id="comprobar" class="primary">Comprobar respuestas</button></div>
+<div id="feedback" class="feedback">Realiza algunos ensayos y luego responde.</div>
+</div>
+
+<div class="card">
+<h2>Construye la pregunta</h2>
+<p>Completa mentalmente:</p>
+<p><strong>¿Cómo influye ______ en ______, manteniendo constante ______?</strong></p>
+<button id="modelo">Mostrar pregunta modelo</button>
+<div id="preguntaModelo" class="feedback hidden"><strong>Pregunta modelo:</strong> ¿Cómo influye el número de horas de luz diaria en el crecimiento de una planta, manteniendo constante la cantidad de agua?</div>
+</div>
+</div>
+
+<script>
+const luz=document.getElementById('luz');
+const agua=document.getElementById('agua');
+const luzValor=document.getElementById('luzValor');
+const aguaValor=document.getElementById('aguaValor');
+const crecimiento=document.getElementById('crecimiento');
+const planta=document.getElementById('planta');
+const tabla=document.getElementById('tabla');
+const mensaje=document.getElementById('mensaje');
+const causa=document.getElementById('causa');
+const efecto=document.getElementById('efecto');
+const control=document.getElementById('control');
+const feedback=document.getElementById('feedback');
+const preguntaModelo=document.getElementById('preguntaModelo');
+let ensayos=[];
+
+function calcular(){
+ const h=Number(luz.value), a=Number(agua.value);
+ const factorAgua=Math.max(0.55,1-Math.abs(a-100)/180);
+ const g=Math.max(0.8,h*0.95*factorAgua+0.2);
+ luzValor.textContent=h; aguaValor.textContent=a; crecimiento.textContent=g.toFixed(1);
+ planta.style.height=(55+g*14)+'px';
+}
+function renderTabla(){
+ if(!ensayos.length){tabla.innerHTML='<tr><td colspan="4">Aún no has registrado ensayos.</td></tr>';return;}
+ tabla.innerHTML=ensayos.map((e,i)=>`<tr><td>${i+1}</td><td>${e.luz}</td><td>${e.agua}</td><td>${e.crecimiento}</td></tr>`).join('');
+}
+luz.addEventListener('input',calcular); agua.addEventListener('input',calcular);
+document.getElementById('medir').addEventListener('click',()=>{
+ ensayos.push({luz:Number(luz.value),agua:Number(agua.value),crecimiento:Number(crecimiento.textContent)});
+ if(ensayos.length>6) ensayos.shift(); renderTabla();
+ const aguas=[...new Set(ensayos.map(x=>x.agua))];
+ if(ensayos.length<2) mensaje.textContent='Registra otro ensayo cambiando las horas de luz.';
+ else if(aguas.length===1) mensaje.textContent='Bien: estás comparando ensayos manteniendo constante el agua.';
+ else mensaje.textContent='Atención: también cambiaste el agua. Así será más difícil saber si el efecto se debe a la luz.';
+});
+document.getElementById('reiniciar').addEventListener('click',()=>{
+ ensayos=[]; luz.value=4; agua.value=100; causa.value=''; efecto.value=''; control.value='';
+ renderTabla(); calcular(); mensaje.textContent='Realiza al menos dos ensayos cambiando solo las horas de luz.';
+ feedback.textContent='Realiza algunos ensayos y luego responde.'; preguntaModelo.classList.add('hidden');
+});
+document.getElementById('comprobar').addEventListener('click',()=>{
+ const ok1=causa.value==='luz', ok2=efecto.value==='crecimiento', ok3=control.value==='agua';
+ feedback.innerHTML=(ok1&&ok2&&ok3)
+ ? '<strong>¡Correcto!</strong> La causa o variable independiente son las horas de luz; el efecto o variable dependiente es el crecimiento; y la cantidad de agua debe mantenerse constante.'
+ : '<strong>Revisa:</strong> piensa en qué decides cambiar, qué observas como consecuencia y qué condición debe permanecer igual para comparar de manera válida.';
+});
+document.getElementById('modelo').addEventListener('click',()=>preguntaModelo.classList.toggle('hidden'));
+calcular(); renderTabla();
+</script>
+</body>
+</html>
